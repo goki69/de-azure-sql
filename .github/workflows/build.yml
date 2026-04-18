@@ -15,17 +15,14 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
 
-    - name: Setup MSBuild
-      uses: microsoft/setup-msbuild@v2
-
     - name: Setup Dotnet
       uses: actions/setup-dotnet@v4
       with:
         dotnet-version: '10.0.x' 
+
     - name: Restore dependencies
-      run: |
-        dotnet restore dp800/dp800.sqlproj
+      run: dotnet restore dp800/dp800.sqlproj
 
     - name: Build SQL Project
-      run: |
-        msbuild dp800/dp800.sqlproj /p:Configuration=Release /p:NetCoreBuild=true
+      
+      run: dotnet build dp800/dp800.sqlproj --configuration Release
