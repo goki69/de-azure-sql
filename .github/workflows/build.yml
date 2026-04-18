@@ -1,0 +1,23 @@
+name: Build SQL Project
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup MSBuild
+      uses: microsoft/setup-msbuild@v2
+
+    - name: Build SQL Project
+        .vscode\dp800\dp800.sqlproj
+      run: |
+        msbuild dp800/dp800.sqlproj /p:Configuration=Release /p:NetCoreBuild=true
