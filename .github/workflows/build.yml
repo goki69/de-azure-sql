@@ -1,4 +1,4 @@
-name: Build SQL Project
+name: Build and Deploy SQL Project
 
 on:
   push:
@@ -8,7 +8,7 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
-  build:
+  build-and-deploy:
     runs-on: windows-latest
 
     steps:
@@ -24,5 +24,11 @@ jobs:
       run: dotnet restore dp800/dp800.sqlproj
 
     - name: Build SQL Project
-      
       run: dotnet build dp800/dp800.sqlproj --configuration Release
+
+    - name: Azure SQL Deploy
+      uses: azure/sql-action@v2
+      with:
+        connection-string: ${{ secrets.AZURE_SQL_CONNECTION_STRING }}
+        path: './dp800/bin/Release/dp800.dacpac'
+        action: 'publish'
