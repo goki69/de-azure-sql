@@ -1,0 +1,28 @@
+name: Azure SQL CI/CD
+
+on:
+  push:
+    branches: [ main, dev ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      # Logika wyboru bazy na podstawie brancha
+      - name: Set Environment
+        run: |
+          if [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
+            echo "DB_CONNECTION=${{ secrets.AZURE_SQL_PROD_CONNECTION_STRING }}" >> $GITHUB_ENV
+          else
+            echo "DB_CONNECTION=${{ secrets.AZURE_SQL_DEV_CONNECTION_STRING }}" >> $GITHUB_ENV
+          fi
+
+      # Deployment - to wysyła pliki SQL na Azure
+      - name: Azure SQL Deploy
+        uses: azure/sql-action@v2
+        with:
+          connection-string: ${{ env.DB_CONNECTION }}
+          path: './sql-scripts/01_create_tables.sql'
+          action: 'execute'
